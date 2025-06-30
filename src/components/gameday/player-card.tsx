@@ -19,35 +19,38 @@ const getGradeColor = (grade: number) => {
 
 export function PlayerCard({ player, showGrades }: PlayerCardProps) {
   return (
-    <Card className="p-2.5 flex items-center gap-3 bg-card/70 transition-all hover:bg-card">
-      <div className="relative">
-        <Image
-          src={player.headshot}
-          alt={player.name}
-          width={48}
-          height={48}
-          className="rounded-full"
-          data-ai-hint="player headshot"
-        />
-        <Badge className="absolute -bottom-1 -right-1 px-1 py-0 text-xs font-bold border-0 bg-secondary text-secondary-foreground">{player.position}</Badge>
-      </div>
-
-      <div className="flex-1 grid gap-0.5">
-        <p className="font-semibold leading-tight">{player.name}</p>
-        <p className="text-xs text-muted-foreground">
-          {player.team} <span className="mx-1">•</span> {player.opponent}
-        </p>
-      </div>
+    <Card className="relative p-2.5 flex items-center gap-3 bg-card/70 transition-all hover:bg-card overflow-hidden">
+      <Image
+        src={player.headshot}
+        alt={player.name}
+        layout="fill"
+        objectFit="cover"
+        className="opacity-20 pointer-events-none"
+        data-ai-hint="player headshot"
+      />
       
-      {showGrades && player.grade && (
-        <Badge variant="outline" className={cn("hidden sm:inline-flex text-base w-16 justify-center tabular-nums", getGradeColor(player.grade))}>
-            {player.grade.toFixed(1)}
-        </Badge>
-      )}
+      <div className="relative z-10 w-full flex items-center gap-2">
+        <div className="w-8 flex-shrink-0 text-center">
+            <p className="text-xs font-bold text-muted-foreground">{player.position}</p>
+        </div>
 
-      <div className="text-right">
-        <p className="text-lg font-bold tabular-nums">{player.points.toFixed(1)}</p>
-        <p className="text-xs text-muted-foreground tabular-nums">Proj. {player.projectedPoints.toFixed(1)}</p>
+        <div className="flex-1 grid gap-0.5">
+          <p className="font-semibold leading-tight">{player.name}</p>
+          <p className="text-xs text-muted-foreground">
+            {player.team} <span className="mx-1">•</span> {player.opponent}
+          </p>
+        </div>
+        
+        {showGrades && player.grade && (
+          <Badge variant="outline" className={cn("hidden sm:inline-flex text-base w-16 justify-center tabular-nums", getGradeColor(player.grade))}>
+              {player.grade.toFixed(1)}
+          </Badge>
+        )}
+
+        <div className="text-right">
+          <p className="text-lg font-bold tabular-nums">{player.points.toFixed(1)}</p>
+          <p className="text-xs text-muted-foreground tabular-nums">Proj. {player.projectedPoints.toFixed(1)}</p>
+        </div>
       </div>
     </Card>
   );
