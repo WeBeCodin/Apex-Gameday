@@ -35,24 +35,23 @@ export function AppSidebar() {
             viewBox="0 0 512 512"
             fill="currentColor"
           >
-            <path d="M256 512c141.4 0 256-114.6 256-256S397.4 0 256 0S0 114.6 0 256S114.6 512 256 512zM153.3 202.9c-5.8-13.4-23.4-13.4-29.2 0L54.6 384c-5.8 13.4 4.1 29.1 18.9 29.1H299.4c14.8 0 24.7-15.7 18.9-29.1l-69.5-181.1zM342.6 128H457.4c14.8 0 24.7 15.7 18.9 29.1l-69.5 181.1c-5.8 13.4-23.4 13.4-29.2 0L212.6 157.1c-5.8-13.4 4.1-29.1 18.9-29.1h111.1z" />
+            <path d="M256 512c141.4 0 256-114.6 256-256S397.4 0 256 0S0 114.6 0 256S114.6 512 256 512zM153.3 202.9c-5.8-13.4-23.4-13.4-29.2 0L54.6 384c-5.8 13.4 4.1 29.1 18.9 29.1H299.4c14.8 0 24.7-15.7 18.9-29.1l-69.5-181.1zM342.6 128H457.4c14.8 0 24.7 15.7 18.9 29.1l-69.5 181.1c-5.8 13.4-23.4-13.4-29.2 0L212.6 157.1c-5.8-13.4 4.1-29.1 18.9-29.1h111.1z" />
           </svg>
         </SidebarHeader>
         <SidebarMenu className="p-2">
           {menuItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <Link href={item.href} legacyBehavior passHref>
                 <SidebarMenuButton
                   isActive={pathname === item.href}
                   tooltip={{ children: item.label, side: "right", align: "center" }}
                   asChild
+                  className={cn(pathname === item.href && "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground")}
                 >
-                  <a className={cn(pathname === item.href && "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground")}>
+                  <Link href={item.href}>
                     <item.icon />
                     <span>{item.label}</span>
-                  </a>
+                  </Link>
                 </SidebarMenuButton>
-              </Link>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
