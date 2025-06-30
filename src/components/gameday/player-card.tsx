@@ -19,7 +19,7 @@ const getGradeColor = (grade: number) => {
 
 export function PlayerCard({ player, showGrades }: PlayerCardProps) {
   return (
-    <Card className="relative p-2.5 flex items-center gap-3 bg-card/70 transition-all hover:bg-card overflow-hidden">
+    <Card className="relative bg-card/70 transition-all hover:bg-card overflow-hidden">
       <Image
         src={player.headshot}
         alt={player.name}
@@ -28,26 +28,32 @@ export function PlayerCard({ player, showGrades }: PlayerCardProps) {
         data-ai-hint="player headshot"
       />
       
-      <div className="relative z-10 w-full flex items-center gap-2">
-        <div className="w-8 flex-shrink-0 text-center">
-            <p className="text-xs font-bold text-muted-foreground">{player.position}</p>
+      <div className="relative z-10 w-full flex items-center justify-between p-3">
+        {/* Left side */}
+        <div className="flex items-center gap-4 flex-1 min-w-0">
+          <div className="w-8 flex-shrink-0 text-center">
+            <p className="text-sm font-bold text-muted-foreground">{player.position}</p>
+          </div>
+          <div className="min-w-0">
+            <p className="font-semibold text-base leading-tight truncate">{player.name}</p>
+            <p className="text-xs text-muted-foreground truncate">
+              {player.team} <span className="mx-1">•</span> {player.opponent}
+            </p>
+          </div>
         </div>
-
-        <div className="flex-1 grid gap-0.5">
-          <p className="font-semibold leading-tight">{player.name}</p>
-          <p className="text-xs text-muted-foreground">
-            {player.team} <span className="mx-1">•</span> {player.opponent}
-          </p>
-        </div>
-        
+    
+        {/* Center Grade */}
         {showGrades && player.grade && (
-          <Badge variant="outline" className={cn("hidden sm:inline-flex text-base w-16 justify-center tabular-nums", getGradeColor(player.grade))}>
-              {player.grade.toFixed(1)}
-          </Badge>
+          <div className="px-2">
+            <Badge variant="outline" className={cn("text-base w-16 justify-center tabular-nums", getGradeColor(player.grade))}>
+                {player.grade.toFixed(1)}
+            </Badge>
+          </div>
         )}
 
+        {/* Right side */}
         <div className="text-right">
-          <p className="text-lg font-bold tabular-nums">{player.points.toFixed(1)}</p>
+          <p className="text-2xl font-bold tabular-nums">{player.points.toFixed(1)}</p>
           <p className="text-xs text-muted-foreground tabular-nums">Proj. {player.projectedPoints.toFixed(1)}</p>
         </div>
       </div>
