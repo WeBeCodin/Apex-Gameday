@@ -9,6 +9,7 @@ import { Send, Sparkles, Loader2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Team } from "@/lib/types";
 import { handleGenerateTrashTalk } from "@/app/actions";
+import { useToast } from "@/hooks/use-toast";
 
 const initialMessages = [
   { user: "Social Sam", avatar: "SS", text: "CMC is just unfair lol", time: "2:35 PM" },
@@ -35,6 +36,7 @@ export function LiveChat({ team1, team2 }: LiveChatProps) {
   const [inputValue, setInputValue] = useState("");
   const [isAiLoading, setIsAiLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +75,11 @@ export function LiveChat({ team1, team2 }: LiveChatProps) {
 
     } catch (error) {
         console.error("Error generating trash talk:", error);
+        toast({
+            variant: "destructive",
+            title: "Trash Talk Failed",
+            description: "The AI could not generate trash talk at this time.",
+        });
     } finally {
         setIsAiLoading(false);
     }

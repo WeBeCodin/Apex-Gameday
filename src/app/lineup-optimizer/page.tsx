@@ -10,6 +10,7 @@ import { team1 } from "@/lib/mock-data";
 import type { Player } from "@/lib/types";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 
 function formatRoster(players: Player[]): string {
   const starters = players.map(p => `${p.position}: ${p.name}`).join(', ');
@@ -30,6 +31,7 @@ const scoringRules = "Full PPR, 1 point per 10 yards rushing/receiving, 4 points
 export default function LineupOptimizerPage() {
   const [result, setResult] = useState<AiLineupOptimizerOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
 
   async function onOptimize() {
     setIsLoading(true);
@@ -45,6 +47,11 @@ export default function LineupOptimizerPage() {
       setResult(response);
     } catch (error) {
       console.error("Error optimizing lineup:", error);
+      toast({
+        variant: "destructive",
+        title: "Optimization Failed",
+        description: "The AI failed to generate a new lineup. Please try again.",
+      });
     } finally {
       setIsLoading(false);
     }

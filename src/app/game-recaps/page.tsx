@@ -7,6 +7,7 @@ import { Newspaper, Loader2, Share2, Trophy, Star, ListOrdered } from "lucide-re
 import { handleGenerateRecap } from "../actions";
 import { GameRecapOutput } from "@/ai/flows/automated-game-recap";
 import { team1, team2 } from "@/lib/mock-data";
+import { useToast } from "@/hooks/use-toast";
 
 const leagueName = "Titans of Industry League";
 const weekNumber = 14;
@@ -18,6 +19,7 @@ const leagueStandings = "1. Commissioner Chris (10-4)\n2. Analytical Amy (9-5)\n
 export default function GameRecapsPage() {
   const [result, setResult] = useState<GameRecapOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
 
   async function onGenerate() {
     setIsLoading(true);
@@ -34,6 +36,11 @@ export default function GameRecapsPage() {
       setResult(response);
     } catch (error) {
       console.error("Error generating recap:", error);
+      toast({
+        variant: "destructive",
+        title: "Recap Failed",
+        description: "The AI failed to generate a game recap. Please try again.",
+      });
     } finally {
       setIsLoading(false);
     }
