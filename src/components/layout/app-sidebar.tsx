@@ -11,6 +11,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ const menuItems = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
@@ -47,7 +49,7 @@ export function AppSidebar() {
                   asChild
                   className={cn(pathname === item.href && "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground")}
                 >
-                  <Link href={item.href}>
+                  <Link href={item.href} onClick={() => setOpenMobile(false)}>
                     <item.icon />
                     <span>{item.label}</span>
                   </Link>
