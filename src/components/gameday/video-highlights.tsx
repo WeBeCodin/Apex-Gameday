@@ -19,7 +19,7 @@ export function VideoHighlights() {
           {highlights.map((highlight) => (
              <div key={highlight.id} className="flex items-center gap-4 group cursor-pointer">
               <div className="relative rounded-lg overflow-hidden w-28 h-16">
-                <Image src={highlight.image} alt={highlight.title} layout="fill" objectFit="cover" data-ai-hint="football highlight" />
+                <Image src={highlight.image} alt={highlight.title} fill className="object-cover" data-ai-hint="football highlight" />
                 <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
                     <PlayCircle className="h-8 w-8 text-white/80 group-hover:text-white transition-colors" />
                 </div>
