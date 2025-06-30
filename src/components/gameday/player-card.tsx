@@ -23,9 +23,8 @@ export function PlayerCard({ player, showGrades }: PlayerCardProps) {
       <Image
         src={player.headshot}
         alt={player.name}
-        layout="fill"
-        objectFit="cover"
-        className="opacity-20 pointer-events-none"
+        fill
+        className="object-cover opacity-20 pointer-events-none"
         data-ai-hint="player headshot"
       />
       
