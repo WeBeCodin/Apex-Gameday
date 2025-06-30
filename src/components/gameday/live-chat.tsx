@@ -5,8 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Send } from "lucide-react";
+import { Send, Sparkles, Loader2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import type { Team } from "@/lib/types";
+import { handleGenerateTrashTalk } from "@/app/actions";
 
 const initialMessages = [
   { user: "Social Sam", avatar: "SS", text: "CMC is just unfair lol", time: "2:35 PM" },
@@ -23,9 +25,15 @@ type Message = {
   time: string;
 };
 
-export function LiveChat() {
+interface LiveChatProps {
+    team1: Team;
+    team2: Team;
+}
+
+export function LiveChat({ team1, team2 }: LiveChatProps) {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [inputValue, setInputValue] = useState("");
+  const [isAiLoading, setIsAiLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const handleSendMessage = (e: React.FormEvent) => {
@@ -41,6 +49,34 @@ export function LiveChat() {
       setInputValue("");
     }
   };
+
+  const handleAiTrashTalk = async () => {
+    setIsAiLoading(true);
+    try {
+        const winningTeam = team1.score > team2.score ? team1 : team2;
+        const losingTeam = team1.score > team2.score ? team2 : team1;
+
+        const response = await handleGenerateTrashTalk({
+            winningTeamName: winningTeam.owner,
+            losingTeamName: losingTeam.owner,
+            winningScore: winningTeam.score,
+            losingScore: losingTeam.score,
+        });
+
+        const newMessage: Message = {
+            user: "AI Commissioner",
+            avatar: "🤖",
+            text: response.trashTalk,
+            time: new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric', hour12: true }).format(new Date()),
+        };
+        setMessages(prev => [...prev, newMessage]);
+
+    } catch (error) {
+        console.error("Error generating trash talk:", error);
+    } finally {
+        setIsAiLoading(false);
+    }
+  }
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -62,7 +98,7 @@ export function LiveChat() {
             {messages.map((msg, index) => (
               <div key={index} className="flex items-start gap-3">
                 <Avatar className="h-8 w-8">
-                  <AvatarFallback>{msg.avatar}</AvatarFallback>
+                  <AvatarFallback className={msg.avatar === '🤖' ? 'bg-accent/50' : ''}>{msg.avatar}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1">
                   <p className="text-sm">
@@ -82,6 +118,10 @@ export function LiveChat() {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
           />
+           <Button type="button" size="icon" variant="ghost" onClick={handleAiTrashTalk} disabled={isAiLoading}>
+            {isAiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
+            <span className="sr-only">Generate AI Trash Talk</span>
+          </Button>
           <Button type="submit" size="icon" className="bg-primary hover:bg-primary/90">
             <Send className="h-4 w-4" />
           </Button>

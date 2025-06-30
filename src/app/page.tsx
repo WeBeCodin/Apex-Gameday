@@ -11,7 +11,7 @@ export default function Home() {
       </div>
       <div className="lg:col-span-2 flex flex-col gap-6 xl:gap-8">
         <VideoHighlights />
-        <LiveChat />
+        <LiveChat team1={team1} team2={team2} />
       </div>
     </div>
   );
