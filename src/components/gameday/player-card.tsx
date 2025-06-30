@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { cn } from "@/lib/utils";
 import type { Player } from "@/lib/types";
 import { Card } from "@/components/ui/card";
@@ -19,16 +18,8 @@ const getGradeColor = (grade: number) => {
 
 export function PlayerCard({ player, showGrades }: PlayerCardProps) {
   return (
-    <Card className="relative bg-card/70 transition-all hover:bg-card overflow-hidden">
-      <Image
-        src={player.headshot}
-        alt={player.name}
-        fill
-        className="object-cover opacity-20 pointer-events-none"
-        data-ai-hint="player headshot"
-      />
-      
-      <div className="relative z-10 w-full flex items-center justify-between p-3">
+    <Card className="bg-card/70 transition-all hover:bg-card">
+      <div className="w-full flex items-center justify-between p-3">
         {/* Left side */}
         <div className="flex items-center gap-4 flex-1 min-w-0">
           <div className="w-8 flex-shrink-0 text-center">
@@ -52,7 +43,7 @@ export function PlayerCard({ player, showGrades }: PlayerCardProps) {
         )}
 
         {/* Right side */}
-        <div className="text-right">
+        <div className="text-right flex-shrink-0">
           <p className="text-2xl font-bold tabular-nums">{player.points.toFixed(1)}</p>
           <p className="text-xs text-muted-foreground tabular-nums">Proj. {player.projectedPoints.toFixed(1)}</p>
         </div>
