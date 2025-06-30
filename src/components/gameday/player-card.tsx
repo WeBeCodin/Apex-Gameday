@@ -9,7 +9,7 @@ import { useState } from "react";
 
 interface PlayerCardProps {
   player: Player;
-  showGrades: boolean;
+  gradeDisplay: string;
 }
 
 const getGradeColor = (grade: number) => {
@@ -20,8 +20,9 @@ const getGradeColor = (grade: number) => {
   return "bg-red-500/20 text-red-300 border-red-500/30";
 };
 
-export function PlayerCard({ player, showGrades }: PlayerCardProps) {
+export function PlayerCard({ player, gradeDisplay }: PlayerCardProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const grade = gradeDisplay === 'game' ? player.grade : player.seasonGrade;
 
   return (
     <Card
@@ -44,10 +45,10 @@ export function PlayerCard({ player, showGrades }: PlayerCardProps) {
           </div>
         </div>
     
-        {showGrades && player.grade && (
+        {gradeDisplay !== 'off' && grade && (
           <div className="px-2">
-            <Badge variant="outline" className={cn("text-base w-16 justify-center tabular-nums", getGradeColor(player.grade))}>
-                {player.grade.toFixed(1)}
+            <Badge variant="outline" className={cn("text-base w-16 justify-center tabular-nums", getGradeColor(grade))}>
+                {grade.toFixed(1)}
             </Badge>
           </div>
         )}

@@ -7,6 +7,7 @@ export type Player = {
   projectedPoints: number;
   stats: string;
   grade?: number;
+  seasonGrade?: number;
   headshot: string;
   teamLogo: string;
   opponent: string;

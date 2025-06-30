@@ -4,10 +4,9 @@ import { useState } from "react";
 import type { Team } from "@/lib/types";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { TeamRoster } from "./team-roster";
 import { WinProbabilityChart } from "./win-probability-chart";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface MatchupDashboardProps {
   team1: Team;
@@ -15,7 +14,7 @@ interface MatchupDashboardProps {
 }
 
 export function MatchupDashboard({ team1, team2 }: MatchupDashboardProps) {
-  const [showGrades, setShowGrades] = useState(true);
+  const [gradeDisplay, setGradeDisplay] = useState("game");
 
   return (
     <Card className="bg-card/50">
@@ -27,17 +26,13 @@ export function MatchupDashboard({ team1, team2 }: MatchupDashboardProps) {
             </h2>
             <p className="text-muted-foreground">Week 14</p>
           </div>
-          <div className="flex items-center space-x-2">
-            <Switch
-              id="show-grades"
-              checked={showGrades}
-              onCheckedChange={setShowGrades}
-              aria-label="Toggle Player Grades"
-            />
-            <Label htmlFor="show-grades" className="text-sm">
-              Show Player Grades
-            </Label>
-          </div>
+          <Tabs defaultValue="game" value={gradeDisplay} onValueChange={setGradeDisplay} className="w-full sm:w-auto">
+            <TabsList className="w-full grid grid-cols-3">
+              <TabsTrigger value="game">Game Grades</TabsTrigger>
+              <TabsTrigger value="season">Season Grades</TabsTrigger>
+              <TabsTrigger value="off">Off</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
         <div className="grid grid-cols-2 gap-4 text-center mt-4">
           <div>
@@ -63,8 +58,8 @@ export function MatchupDashboard({ team1, team2 }: MatchupDashboardProps) {
         <WinProbabilityChart />
         <Separator className="my-4" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-          <TeamRoster team={team1} showGrades={showGrades} />
-          <TeamRoster team={team2} showGrades={showGrades} />
+          <TeamRoster team={team1} gradeDisplay={gradeDisplay} />
+          <TeamRoster team={team2} gradeDisplay={gradeDisplay} />
         </div>
       </CardContent>
     </Card>
