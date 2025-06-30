@@ -70,7 +70,7 @@ export function PlayerCard({ player, gradeDisplay }: PlayerCardProps) {
           src={player.headshot}
           alt=""
           fill
-          className="object-cover object-top"
+          className="object-contain object-bottom sm:object-cover sm:object-top"
           data-ai-hint="player headshot"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
