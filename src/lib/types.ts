@@ -8,6 +8,7 @@ export type Player = {
   stats: string;
   grade?: number;
   headshot: string;
+  teamLogo: string;
   opponent: string;
 };
 
