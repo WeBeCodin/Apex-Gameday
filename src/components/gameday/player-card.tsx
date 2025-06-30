@@ -29,7 +29,7 @@ export function PlayerCard({ player, showGrades }: PlayerCardProps) {
                 <p className="text-sm font-bold text-muted-foreground">{player.position}</p>
               </div>
               <div className="min-w-0">
-                <p className="font-semibold text-base leading-tight">{player.name}</p>
+                <p className="font-semibold text-base leading-tight truncate">{player.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {player.team} <span className="mx-1">•</span> {player.opponent}
                 </p>
