@@ -171,6 +171,12 @@ export default function GameRecapsPage() {
             )}
             {result && (
                  <div className="space-y-4 text-sm bg-card p-4 rounded-md flex-1 prose prose-invert prose-sm max-w-none">
+                    {result.recapAudio && (
+                      <audio controls className="w-full">
+                        <source src={result.recapAudio} type="audio/wav" />
+                        Your browser does not support the audio element.
+                      </audio>
+                    )}
                     <pre className="whitespace-pre-wrap font-sans leading-relaxed">{result.recap}</pre>
                  </div>
             )}

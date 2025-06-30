@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { textToSpeech } from './tts';
 
 const GameRecapInputSchema = z.object({
   leagueName: z.string().describe('The name of the fantasy football league.'),
@@ -26,6 +27,7 @@ export type GameRecapInput = z.infer<typeof GameRecapInputSchema>;
 
 const GameRecapOutputSchema = z.object({
   recap: z.string().describe('The generated game recap.'),
+  recapAudio: z.string().describe("A data URI for the audio version of the recap.").optional(),
 });
 export type GameRecapOutput = z.infer<typeof GameRecapOutputSchema>;
 
@@ -38,7 +40,7 @@ export async function generateGameRecap(
 const prompt = ai.definePrompt({
   name: 'gameRecapPrompt',
   input: {schema: GameRecapInputSchema},
-  output: {schema: GameRecapOutputSchema},
+  output: {schema: z.object({recap: z.string()})},
   prompt: `You are a sports journalist specializing in fantasy football.
   You will generate a weekly game recap for a fantasy football league.
   The recap should be engaging and include information about key matchups, top performers, and league standings.
@@ -66,7 +68,15 @@ const generateGameRecapFlow = ai.defineFlow(
     outputSchema: GameRecapOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const {output: recapOutput} = await prompt(input);
+    if (!recapOutput) {
+      throw new Error("Failed to generate recap text.");
+    }
+    const audioOutput = await textToSpeech(recapOutput.recap);
+
+    return {
+      recap: recapOutput.recap,
+      recapAudio: audioOutput.media,
+    };
   }
 );
