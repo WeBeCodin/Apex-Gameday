@@ -30,26 +30,7 @@ export function PlayerCard({ player, showGrades }: PlayerCardProps) {
       onMouseLeave={() => setIsHovered(false)}
       onClick={() => setIsHovered(!isHovered)}
     >
-      {isHovered && (
-        <>
-          <Image
-            src={player.headshot}
-            alt=""
-            fill
-            className="object-cover object-top opacity-30"
-            data-ai-hint="player headshot"
-          />
-           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
-          <Image
-            src={player.teamLogo}
-            alt={`${player.team} logo`}
-            width={40}
-            height={40}
-            className="absolute bottom-2 right-2 h-10 w-10 opacity-80"
-            data-ai-hint={`${player.team} team logo`}
-          />
-        </>
-      )}
+      {/* Base player info */}
       <div className="relative w-full flex items-center justify-between p-3">
         <div className="flex items-center gap-4 flex-1 min-w-0">
           <div className="w-8 flex-shrink-0 text-center">
@@ -75,6 +56,31 @@ export function PlayerCard({ player, showGrades }: PlayerCardProps) {
           <p className="text-2xl font-bold tabular-nums">{player.points.toFixed(1)}</p>
           <p className="text-xs text-muted-foreground tabular-nums">Proj. {player.projectedPoints.toFixed(1)}</p>
         </div>
+      </div>
+
+      {/* Sliding Overlay */}
+      <div
+        className={cn(
+          "absolute inset-0 z-10 transition-transform duration-300 ease-in-out",
+          isHovered ? "translate-y-0" : "translate-y-full"
+        )}
+      >
+        <Image
+          src={player.headshot}
+          alt=""
+          fill
+          className="object-cover object-top"
+          data-ai-hint="player headshot"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+        <Image
+          src={player.teamLogo}
+          alt={`${player.team} logo`}
+          width={40}
+          height={40}
+          className="absolute bottom-2 right-2 h-10 w-10 opacity-80"
+          data-ai-hint={`${player.team} team logo`}
+        />
       </div>
     </Card>
   );
