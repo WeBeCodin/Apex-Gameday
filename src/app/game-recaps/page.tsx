@@ -1,53 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Newspaper, Loader2, Share2 } from "lucide-react";
+import { Newspaper, Loader2, Share2, Trophy, Star, ListOrdered } from "lucide-react";
 import { handleGenerateRecap } from "../actions";
 import { GameRecapOutput } from "@/ai/flows/automated-game-recap";
+import { team1, team2 } from "@/lib/mock-data";
 
-const formSchema = z.object({
-  leagueName: z.string().min(3, "Please provide a league name."),
-  weekNumber: z.coerce.number().min(1).max(18),
-  keyMatchups: z.string().min(10, "Provide summaries of key matchups."),
-  topPerformers: z.string().min(10, "List the top performing players."),
-  leagueStandings: z.string().min(10, "Provide the current league standings."),
-});
-
-const defaultValues = {
-    leagueName: "Titans of Industry League",
-    weekNumber: 14,
-    keyMatchups: "Analytical Amy (124.5) defeats Social Sam (108.2) in a close one.\nCommissioner Chris (140.1) blows out Invested Ian (90.3).",
-    topPerformers: "Christian McCaffrey (35.2 pts), Tyreek Hill (30.5 pts), Patrick Mahomes (28.5 pts)",
-    leagueStandings: "1. Commissioner Chris (10-4)\n2. Analytical Amy (9-5)\n3. Social Sam (8-6)\n4. Invested Ian (7-7)"
-}
+const leagueName = "Titans of Industry League";
+const weekNumber = 14;
+const keyMatchups = [`${team1.owner} (${team1.score}) defeats ${team2.owner} (${team2.score})`];
+const allPlayers = [...team1.players, ...team2.players];
+const topPerformers = allPlayers.sort((a, b) => b.points - a.points).slice(0, 3).map(p => `${p.name} (${p.points.toFixed(1)} pts)`);
+const leagueStandings = "1. Commissioner Chris (10-4)\n2. Analytical Amy (9-5)\n3. Social Sam (8-6)\n4. Invested Ian (7-7)";
 
 export default function GameRecapsPage() {
   const [result, setResult] = useState<GameRecapOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues
-  });
-
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onGenerate() {
     setIsLoading(true);
     setResult(null);
     try {
-        const recapInput = {
-            ...values,
-            keyMatchups: values.keyMatchups.split('\n'),
-            topPerformers: values.topPerformers.split(', '),
-        }
+      const recapInput = {
+        leagueName,
+        weekNumber,
+        keyMatchups,
+        topPerformers,
+        leagueStandings,
+      };
       const response = await handleGenerateRecap(recapInput);
       setResult(response);
     } catch (error) {
@@ -62,93 +44,45 @@ export default function GameRecapsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="font-headline text-2xl text-primary tracking-wide">RECAP GENERATOR</CardTitle>
-          <CardDescription>Enter the details from your league's week to generate a sports-journalist style recap.</CardDescription>
+          <CardDescription>Click the button to generate a recap for Week {weekNumber} based on the latest league data.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                     <FormField
-                        control={form.control}
-                        name="leagueName"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>League Name</FormLabel>
-                            <FormControl>
-                            <Input placeholder="Your league's name" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                     <FormField
-                        control={form.control}
-                        name="weekNumber"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Week</FormLabel>
-                            <FormControl>
-                            <Input type="number" placeholder="e.g., 14" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
+        <CardContent className="space-y-6">
+           <div className="space-y-4 rounded-lg border bg-card/50 p-4">
+            <div className="flex items-start gap-3">
+                <Trophy className="h-5 w-5 mt-1 text-primary flex-shrink-0"/>
+                <div>
+                    <h3 className="font-semibold">Key Matchups</h3>
+                    <p className="text-sm text-muted-foreground">{keyMatchups.join(', ')}</p>
                 </div>
-              <FormField
-                control={form.control}
-                name="keyMatchups"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Key Matchups (one per line)</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Team A (110.5) defeats Team B (98.2)" {...field} rows={3} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                control={form.control}
-                name="topPerformers"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Top Performers (comma-separated)</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Player A (30.2 pts), Player B (28.9 pts)..." {...field} rows={3} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                control={form.control}
-                name="leagueStandings"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>League Standings</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="1. Team A (10-4) ..." {...field} rows={4}/>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" disabled={isLoading} className="w-full">
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Writing...
-                  </>
-                ) : (
-                  <>
-                    <Newspaper className="mr-2 h-4 w-4" />
-                    Generate Game Recap
-                  </>
-                )}
-              </Button>
-            </form>
-          </Form>
+            </div>
+            <div className="flex items-start gap-3">
+                <Star className="h-5 w-5 mt-1 text-primary flex-shrink-0"/>
+                <div>
+                    <h3 className="font-semibold">Top Performers</h3>
+                    <p className="text-sm text-muted-foreground">{topPerformers.join(', ')}</p>
+                </div>
+            </div>
+             <div className="flex items-start gap-3">
+                <ListOrdered className="h-5 w-5 mt-1 text-primary flex-shrink-0"/>
+                <div>
+                    <h3 className="font-semibold">League Standings</h3>
+                    <pre className="text-sm text-muted-foreground font-sans whitespace-pre-wrap">{leagueStandings}</pre>
+                </div>
+            </div>
+          </div>
+          <Button onClick={onGenerate} disabled={isLoading} className="w-full">
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Writing...
+              </>
+            ) : (
+              <>
+                <Newspaper className="mr-2 h-4 w-4" />
+                Generate Game Recap
+              </>
+            )}
+          </Button>
         </CardContent>
       </Card>
 
